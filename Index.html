@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0078D7">
+<title>Site IP Search 2026 Dec</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ---------- THEMES ---------- */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --text: #1f2933; --muted: #5b6670;
+  --primary: #0078D7; --primary-hover: #005a9e; --primary-ink: #ffffff;
+  --border: #d5dbe3; --stripe: #f7f9fc; --hover: #e6f0ff; --mark: #ffe27a;
+  --shadow: 0 4px 12px rgba(0,0,0,.08); --focus: rgba(0,120,215,.35);
+}
+[data-theme="dark"] {
+  --bg: #0f1419; --surface: #1a2129; --text: #e6edf3; --muted: #9aa7b4;
+  --primary: #4ea1ff; --primary-hover: #2f87e6; --primary-ink: #04121f;
+  --border: #2d3945; --stripe: #151c24; --hover: #223349; --mark: #7a6500;
+  --shadow: 0 4px 12px rgba(0,0,0,.5); --focus: rgba(78,161,255,.35);
+}
+[data-theme="ocean"] {
+  --bg: #e6f2fb; --surface: #ffffff; --text: #0b2540; --muted: #3e5c76;
+  --primary: #005a9e; --primary-hover: #003f6e; --primary-ink: #ffffff;
+  --border: #b9d6ec; --stripe: #f0f8ff; --hover: #d6ebfb; --mark: #ffd166;
+  --shadow: 0 4px 12px rgba(0,60,110,.12); --focus: rgba(0,90,158,.3);
+}
+[data-theme="contrast"] {
+  --bg: #000000; --surface: #000000; --text: #ffffff; --muted: #e0e0e0;
+  --primary: #ffd400; --primary-hover: #ffe54d; --primary-ink: #000000;
+  --border: #ffffff; --stripe: #111111; --hover: #333300; --mark: #ffff00;
+  --shadow: none; --focus: rgba(255,212,0,.6);
+}
+
+/* ---------- BASE ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.4;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  transition: background .25s, color .25s;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+header {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--primary); }
+.theme-box { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); }
+select, button, input {
+  font: inherit;
+}
+select {
+  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 16px; /* 16px stops iOS zoom */
+}
+
+/* ---------- SEARCH ---------- */
+.search-row { position: relative; margin-bottom: 12px; }
+#siteId {
+  width: 100%; padding: 14px 44px 14px 16px; font-size: 16px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow); outline: none; transition: border-color .2s, box-shadow .2s;
+}
+#siteId:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--focus); }
+#clearBtn {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; border: none; border-radius: 50%; cursor: pointer;
+  background: transparent; color: var(--muted); font-size: 20px; line-height: 1; display: none;
+}
+#clearBtn.show { display: block; }
+.hint { font-size: .85rem; color: var(--muted); margin: 0 0 14px; }
+.status { font-size: .9rem; color: var(--muted); margin: 6px 2px 10px; }
+
+/* ---------- BUTTONS ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.btn {
+  padding: 10px 14px; border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+  background: var(--primary); color: var(--primary-ink); font-weight: 600; font-size: .95rem;
+  min-height: 44px; touch-action: manipulation; transition: background .2s;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn.ghost { background: transparent; color: var(--primary); border-color: var(--primary); }
+.btn.ghost:hover { background: var(--hover); }
+.menu { position: relative; }
+.menu-list {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 200px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow); padding: 6px; display: none;
+}
+.menu.open .menu-list { display: block; }
+.menu-list button {
+  display: block; width: 100%; text-align: left; padding: 11px 12px; border: none; border-radius: 6px;
+  background: transparent; color: var(--text); cursor: pointer; font-size: .95rem; min-height: 44px;
+}
+.menu-list button:hover, .menu-list button:focus-visible { background: var(--hover); outline: none; }
+.menu-list small { display: block; color: var(--muted); font-size: .78rem; }
+
+/* ---------- TABLE ---------- */
+.table-wrap {
+  background: var(--surface); border-radius: 12px; box-shadow: var(--shadow);
+  overflow: auto; max-height: 70vh; border: 1px solid var(--border);
+}
+table { width: 100%; border-collapse: collapse; color: var(--text); }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th {
+  background: var(--primary); color: var(--primary-ink); position: sticky; top: 0; z-index: 2;
+  cursor: pointer; user-select: none; white-space: nowrap; font-size: .9rem;
+}
+th .arrow { opacity: .8; margin-left: 4px; }
+tbody tr:nth-child(even) { background: var(--stripe); }
+tbody tr:hover { background: var(--hover); }
+td.site-id {
+  font-weight: 700; color: var(--primary); cursor: pointer; white-space: nowrap;
+}
+td.site-id:hover { text-decoration: underline; }
+td a { color: var(--primary); word-break: break-all; }
+
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.empty { text-align: center; padding: 32px 12px; color: var(--muted); }
+
+/* ---------- TOAST ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 10px; font-size: .95rem;
+  opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; text-align: center; box-shadow: var(--shadow); z-index: 50;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- MOBILE: stacked cards ---------- */
+@media (max-width: 640px) {
+  .wrap { padding: 12px; }
+  .toolbar .btn { flex: 1 1 calc(50% - 8px); }
+  .menu { flex: 1 1 calc(50% - 8px); }
+  .menu .btn { width: 100%; }
+  .menu-list { left: 0; right: 0; min-width: 0; }
+  .table-wrap { border: none; background: transparent; box-shadow: none; max-height: none; overflow: visible; }
+  thead { display: none; }
+  table, tbody { display: block; }
+  tbody tr {
+    display: block; background: var(--surface) !important; border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px; padding: 6px 12px; box-shadow: var(--shadow);
+  }
+  tbody tr:hover { background: var(--surface); }
+  td {
+    display: flex; justify-content: space-between; gap: 12px; border: none;
+    border-bottom: 1px dashed var(--border); padding: 9px 0; text-align: right;
+  }
+  td:last-child { border-bottom: none; }
+  td::before { content: attr(data-label); font-weight: 600; color: var(--muted); text-align: left; flex-shrink: 0; }
+  td.site-id { font-size: 1.1rem; }
+  td.site-id::before { align-self: center; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .hide-tablet { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .no-print, header, .toolbar, .search-row, .status, .hint { display: none !important; }
+  body { background: #fff; color: #000; }
+  .table-wrap { max-height: none; overflow: visible; box-shadow: none; }
+}
+
+/* ---------- UNIFIED FONT & SIZE ---------- */
+body, button, input, select, label, table, th, td, .hint, .status, .btn, .menu-list button, .menu-list small, .theme-box, #siteId, #toast {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400;
+  line-height: 1.35;
+}
+th, .btn { font-weight: 600; }
+td.site-id { font-weight: 700; }
+td.ip, td.port { word-break: normal; }
+
+/* ---------- RESIZABLE COLUMNS ---------- */
+table { table-layout: fixed; }
+th { overflow: hidden; text-overflow: ellipsis; position: sticky; }
+td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+th .resizer {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 10px; cursor: col-resize;
+  touch-action: none; z-index: 3;
+}
+th .resizer::after {
+  content: ""; position: absolute; right: 4px; top: 25%; bottom: 25%; width: 2px;
+  background: rgba(255,255,255,.55); border-radius: 1px;
+}
+th .resizer:hover::after { background: #fff; }
+
+@media (max-width: 640px) {
+  table { table-layout: auto; }
+  td { white-space: normal; overflow: visible; text-overflow: clip; }
+  th .resizer { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Site IP Search 2026 Dec</h1>
+    <div class="theme-box no-print">
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="ocean">Ocean</option>
+        <option value="contrast">High contrast</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="search-row">
+    <input type="search" id="siteId" placeholder="Site ID, IP, device or any value" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search sites">
+    <button id="clearBtn" aria-label="Clear search" title="Clear">&times;</button>
+  </div>
+  <p class="hint">Tip: type several words to narrow results (e.g. <b>BAG ATN910B</b>). Tap a Site ID to copy that row. Tap a column heading to sort.</p>
+
+  <div class="toolbar no-print">
+    <button class="btn" id="copyBtn">Copy table</button>
+    <button class="btn ghost" id="resetCols">Reset columns</button>
+    <button class="btn ghost" id="refreshBtn">Refresh</button>
+    <div class="menu" id="exportMenu">
+      <button class="btn ghost" id="exportToggle" aria-haspopup="true" aria-expanded="false">Download &#9662;</button>
+      <div class="menu-list" role="menu">
+        <button role="menuitem" data-export="csv">CSV <small>Opens in Excel, Google Sheets, Numbers</small></button>
+        <button role="menuitem" data-export="xlsx">Excel (.xlsx) <small>Native Excel workbook</small></button>
+        <button role="menuitem" data-export="json">JSON <small>For developers and tools</small></button>
+        <button role="menuitem" data-export="txt">Text (.txt) <small>Plain tab-separated text</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="table-wrap" id="result">
+    <table id="siteTable">
+      <thead>
+        <tr id="headRow"></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+
+
+/* ===== APP ===== */
+const COLS = [
+  { key: "id",     label: "SiteID" },
+  { key: "plant",  label: "Power Plant" },
+  { key: "atn",    label: "ATN Device" },
+  { key: "gw",     label: "Gateway IP" },
+  { key: "pp",     label: "Power Plant IP" },
+  { key: "server", label: "Server IP" },
+  { key: "port",   label: "Port" },
+  { key: "mode",   label: "Mode" }
+];
+
+let ROWS = [];
+
+const state = { terms: [], sortKey: null, sortDir: 1, visible: [], source: "" };
+
+const $ = id => document.getElementById(id);
+const el = {
+  input: $("siteId"), clear: $("clearBtn"), tbody: $("tbody"), headRow: $("headRow"),
+  status: $("status"), toast: $("toast"), theme: $("themeSelect"),
+  exportMenu: $("exportMenu"), exportToggle: $("exportToggle"), copyBtn: $("copyBtn")
+};
+
+/* ----- helpers ----- */
+const val = (r, k) => String(r[k] ?? "");
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function highlight(text) {
+  const s = String(text ?? "");
+  if (!state.terms.length) return escHtml(s);
+  const re = new RegExp(state.terms.map(escRe).join("|"), "gi");
+  let out = "", last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    out += escHtml(s.slice(last, m.index)) + "<mark>" + escHtml(m[0]) + "</mark>";
+    last = m.index + m[0].length;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  return out + escHtml(s.slice(last));
+}
+
+function toast(msg, ms = 2200) {
+  el.toast.textContent = msg;
+  el.toast.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.toast.classList.remove("show"), ms);
+}
+
+/* ----- filter + sort ----- */
+function getVisible() {
+  const rows = ROWS.filter(r =>
+    state.terms.every(t => COLS.some(c => val(r, c.key).toLowerCase().includes(t)))
+  );
+  if (state.sortKey) {
+    rows.sort((a, b) => val(a, state.sortKey).localeCompare(val(b, state.sortKey), undefined, { numeric: true }) * state.sortDir);
+  }
+  return rows;
+}
+
+/* ----- render ----- */
+const DEFAULT_WIDTHS = [120, 230, 180, 150, 180, 160, 110, 110];
+const WIDTH_KEY = "siteSearchWidths";
+state.widths = (() => {
+  try {
+    const w = JSON.parse(localStorage.getItem(WIDTH_KEY));
+    if (Array.isArray(w) && w.length === COLS.length) return w;
+  } catch (_) {}
+  return DEFAULT_WIDTHS.slice();
+})();
+const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
+
+function applyWidths() {
+  const table = document.getElementById("siteTable");
+  const ths = [...el.headRow.children];
+  if (isMobile()) {
+    table.style.width = ""; table.style.minWidth = "";
+    ths.forEach(th => th.style.width = "");
+    return;
+  }
+  const total = state.widths.reduce((a, b) => a + b, 0);
+  table.style.width = "100%";
+  table.style.minWidth = total + "px";
+  ths.forEach((th, i) => { th.style.width = state.widths[i] + "px"; });
+}
+
+function renderHead() {
+  el.headRow.innerHTML = COLS.map((c, i) => {
+    const active = state.sortKey === c.key;
+    const arrow = active ? (state.sortDir === 1 ? "&#9650;" : "&#9660;") : "";
+    const aria = active ? (state.sortDir === 1 ? "ascending" : "descending") : "none";
+    return `<th data-key="${c.key}" data-index="${i}" aria-sort="${aria}">${c.label}<span class="arrow">${arrow}</span><span class="resizer" title="Drag to resize"></span></th>`;
+  }).join("");
+  applyWidths();
+}
+
+function ipLink(pp) {
+  const ip = String(pp).split(" ")[0];
+  if (ip.startsWith("10.99")) {
+    return `<a href="http://${escHtml(ip)}" target="_blank" rel="noopener noreferrer">${highlight(pp)}</a>`;
+  }
+  return highlight(pp);
+}
+
+function render() {
+  state.visible = getVisible();
+  renderHead();
+  if (!state.visible.length) {
+    el.tbody.innerHTML = `<tr><td colspan="${COLS.length}" class="empty">No matching sites. Try a different word.</td></tr>`;
+  } else {
+    el.tbody.innerHTML = state.visible.map(r => `
+      <tr>
+        <td class="site-id" data-label="SiteID" data-id="${escHtml(r.id)}" title="Tap to copy this row">${highlight(r.id)}</td>
+        <td data-label="Power Plant">${highlight(r.plant)}</td>
+        <td data-label="ATN Device">${highlight(r.atn)}</td>
+        <td class="ip" data-label="Gateway IP">${highlight(r.gw)}</td>
+        <td class="ip" data-label="Power Plant IP">${ipLink(r.pp)}</td>
+        <td class="ip" data-label="Server IP">${highlight(r.server)}</td>
+        <td class="port" data-label="Port">${highlight(r.port)}</td>
+        <td data-label="Mode">${highlight(r.mode)}</td>
+      </tr>`).join("");
+  }
+  const total = ROWS.length, shown = state.visible.length;
+  const base = total === 0 && !state.source ? "No data loaded yet" : (state.terms.length ? `Showing ${shown} of ${total} sites` : `${total} sites`);
+  el.status.textContent = state.source ? `${base} · ${state.source}` : base;
+  el.clear.classList.toggle("show", el.input.value.length > 0);
+}
+
+/* ----- copy ----- */
+function rowsToTSV(rows) {
+  const head = COLS.map(c => c.label).join("\t");
+  const body = rows.map(r => COLS.map(c => val(r, c.key)).join("\t"));
+  return [head, ...body].join("\n");
+}
+
+function rowsToHTML(rows) {
+  const b = "border:1px solid #000;padding:4px 6px;";
+  const head = `<tr>${COLS.map(c => `<th style="${b}background:#0078D7;color:#fff">${c.label}</th>`).join("")}</tr>`;
+  const body = rows.map(r => `<tr>${COLS.map(c => `<td style="${b}">${escHtml(val(r, c.key))}</td>`).join("")}</tr>`).join("");
+  return `<table style="border-collapse:collapse">${head}${body}</table>`;
+}
+
+async function copyRows(rows, label) {
+  if (!rows.length) return toast("Nothing to copy");
+  const tsv = rowsToTSV(rows);
+  const html = rowsToHTML(rows);
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([tsv], { type: "text/plain" })
+      })]);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(tsv);
+    } else {
+      throw new Error("no clipboard api");
+    }
+    toast(`${label} copied`);
+  } catch (e) {
+    // Fallback for older browsers / restricted contexts
+    const ta = document.createElement("textarea");
+    ta.value = tsv; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    toast(ok ? `${label} copied` : "Copy blocked. Use Download instead.", 3000);
+  }
+}
+
+/* ----- download ----- */
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+function saveFile(name, mime, content) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+
+function exportRows(type) {
+  const rows = state.visible;
+  if (!rows.length) return toast("Nothing to download");
+  const base = `Site_Data_${stamp()}`;
+  const aoa = [COLS.map(c => c.label), ...rows.map(r => COLS.map(c => val(r, c.key)))];
+
+  if (type === "xlsx") {
+    if (typeof XLSX === "undefined") {
+      toast("Excel library offline. Downloading CSV instead.", 3500);
+      return exportRows("csv");
+    }
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = COLS.map(c => ({ wch: Math.max(12, c.label.length + 4) }));
+    ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: COLS.length - 1 } }) };
+    XLSX.utils.book_append_sheet(wb, ws, "Sites");
+    XLSX.writeFile(wb, base + ".xlsx");
+  } else if (type === "csv") {
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = aoa.map(r => r.map(q).join(",")).join("\r\n");
+    saveFile(base + ".csv", "text/csv;charset=utf-8", "\uFEFF" + csv);
+  } else if (type === "json") {
+    const data = rows.map(r => Object.fromEntries(COLS.map(c => [c.label, val(r, c.key)])));
+    saveFile(base + ".json", "application/json", JSON.stringify(data, null, 2));
+  } else if (type === "txt") {
+    saveFile(base + ".txt", "text/plain;charset=utf-8", rowsToTSV(rows));
+  }
+  toast(`Downloaded ${rows.length} rows`);
+  closeMenu();
+}
+
+/* ----- export menu ----- */
+function closeMenu() {
+  el.exportMenu.classList.remove("open");
+  el.exportToggle.setAttribute("aria-expanded", "false");
+}
+el.exportToggle.addEventListener("click", e => {
+  e.stopPropagation();
+  const open = !el.exportMenu.classList.contains("open");
+  el.exportMenu.classList.toggle("open", open);
+  el.exportToggle.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", e => { if (!el.exportMenu.contains(e.target)) closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+el.exportMenu.querySelectorAll("[data-export]").forEach(b =>
+  b.addEventListener("click", () => exportRows(b.dataset.export))
+);
+
+/* ----- table interactions (event delegation) ----- */
+$("headRow").addEventListener("click", e => {
+  if (state.dragged) { state.dragged = false; return; }
+  if (e.target.classList.contains("resizer")) return;
+  const th = e.target.closest("th");
+  if (!th) return;
+  const key = th.dataset.key;
+  if (state.sortKey === key) state.sortDir *= -1;
+  else { state.sortKey = key; state.sortDir = 1; }
+  render();
+});
+
+el.tbody.addEventListener("click", e => {
+  const td = e.target.closest("td.site-id");
+  if (!td) return;
+  const row = ROWS.find(r => r.id === td.dataset.id);
+  if (row) copyRows([row], "Row");
+});
+
+el.copyBtn.addEventListener("click", () => copyRows(state.visible, "Table"));
+
+/* ----- search ----- */
+function setQuery(q) {
+  state.terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  render();
+}
+el.input.addEventListener("input", e => setQuery(e.target.value));
+el.clear.addEventListener("click", () => { el.input.value = ""; setQuery(""); el.input.focus(); });
+el.input.addEventListener("keydown", e => { if (e.key === "Escape") { el.input.value = ""; setQuery(""); } });
+
+/* ----- theme ----- */
+const THEME_KEY = "siteSearchTheme";
+const metaTheme = document.querySelector('meta[name="theme-color"]');
+const THEME_COLORS = { light: "#0078D7", dark: "#0f1419", ocean: "#005a9e", contrast: "#000000" };
+const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme(choice) {
+  const resolved = choice === "system" ? (sysDark.matches ? "dark" : "light") : choice;
+  document.documentElement.dataset.theme = resolved;
+  metaTheme.setAttribute("content", THEME_COLORS[resolved] || "#0078D7");
+  el.theme.value = choice;
+}
+el.theme.addEventListener("change", e => {
+  applyTheme(e.target.value);
+  try { localStorage.setItem(THEME_KEY, e.target.value); } catch (_) {}
+});
+sysDark.addEventListener?.("change", () => {
+  if (el.theme.value === "system") applyTheme("system");
+});
+
+/* ===== GOOGLE SHEETS SOURCE (private, signed-in read) =====
+   1. Google Cloud Console: create an OAuth Client ID (type: Web application).
+      Add the page's web address (e.g. http://localhost:8000 or your host) to
+      "Authorized JavaScript origins".
+   2. Paste that Client ID below.
+   3. SHEET_ID: the long string in the sheet URL between /d/ and /edit.
+   4. SHEET_TAB: the tab name holding the data (first row = headers). */
+const CLIENT_ID = "PASTE_YOUR_OAUTH_CLIENT_ID_HERE";
+const SHEET_ID  = "1_eIX-p-6qaHRmoNdj_ux-VYPS2b9ZzMHG71iki00KRI";
+const SHEET_TAB = "Sheet1";
+const SHEET_CACHE_KEY = "siteSearchSheetCache";
+
+
+function setRows(rows, source) {
+  ROWS = rows;
+  state.source = `${source} · ${new Date().toLocaleString()}`;
+  render();
+}
+
+/* ----- load data from Google Sheets (signed-in user) ----- */
+let accessToken = null;
+let tokenClient = null;
+
+// Match sheet headers to COLS by label, so column order in the sheet does not matter.
+function mapSheetRows(table) {
+  const norm = v => String(v).trim().toLowerCase().replace(/\s+/g, " ");
+  const [header = [], ...body] = table;
+  const idx = COLS.map(c => header.findIndex(h => norm(h) === norm(c.label)));
+  const missing = COLS.filter((c, i) => idx[i] === -1).map(c => c.label);
+  if (missing.length) throw new Error("Missing column(s) in sheet: " + missing.join(", "));
+  return body
+    .filter(r => r.some(v => String(v ?? "").trim() !== ""))
+    .map(r => Object.fromEntries(COLS.map((c, i) => [c.key, String(r[idx[i]] ?? "").trim()])));
+}
+
+function showStatus(msg) { document.getElementById("status").textContent = msg; }
+
+function showSignIn(message) {
+  showStatus(message);
+  let btn = document.getElementById("signInBtn");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "signInBtn";
+    btn.className = "btn";
+    btn.textContent = "Sign in with Google";
+    btn.addEventListener("click", () => tokenClient && tokenClient.requestAccessToken({ prompt: "" }));
+    document.getElementById("status").after(btn);
+  }
+  btn.hidden = false;
+}
+
+function hideSignIn() {
+  const btn = document.getElementById("signInBtn");
+  if (btn) btn.hidden = true;
+}
+
+function initAuth() {
+  if (tokenClient) return true;
+  if (!window.google || !google.accounts) return false;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+    callback: resp => {
+      if (resp.error) { showSignIn("Sign-in failed: " + resp.error); return; }
+      accessToken = resp.access_token;
+      loadData(false);
+    }
+  });
+  return true;
+}
+
+async function fetchSheetPrivate() {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(SHEET_ID)}/values/${encodeURIComponent(SHEET_TAB)}?valueRenderOption=FORMATTED_VALUE`;
+  const res = await fetch(url, { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
+  if (res.status === 401) { accessToken = null; throw new Error("session expired, please sign in again"); }
+  if (res.status === 403) throw new Error("this Google account cannot read the sheet");
+  if (res.status === 404) throw new Error("sheet ID or tab name not found");
+  if (!res.ok) throw new Error(`Sheets API HTTP ${res.status}`);
+  const data = await res.json();
+  return mapSheetRows(data.values || []);
+}
+
+async function loadData(silent) {
+  if (!CLIENT_ID || CLIENT_ID.startsWith("PASTE_")) {
+    showStatus("Set CLIENT_ID in the script to enable Google sign-in.");
+    return;
+  }
+  if (!initAuth()) { showStatus("Google sign-in library is still loading. Try again shortly."); return; }
+
+  if (!accessToken) {
+    showSignIn("Sign in with Google to load the sheet.");
+    return;
+  }
+
+  try {
+    const rows = await fetchSheetPrivate();
+    hideSignIn();
+    setRows(rows, "Google Sheet");
+    try { localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify({ at: Date.now(), rows })); } catch (_) {}
+    if (!silent) toast(`Loaded ${rows.length} sites`);
+  } catch (err) {
+    console.error(err);
+    if (!accessToken) { showSignIn("Session ended. Sign in again to refresh. " + err.message); return; }
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(SHEET_CACHE_KEY)); } catch (_) {}
+    if (cached && cached.rows) {
+      setRows(cached.rows, `Cached copy from ${new Date(cached.at).toLocaleString()}`);
+      toast("Could not reach Google Sheet. Showing cached data.", 4000);
+    } else {
+      state.source = "";
+      render();
+      showStatus("Google Sheet load failed: " + err.message);
+    }
+  }
+}
+
+function refreshData() {
+  if (!accessToken) { showSignIn("Sign in with Google to load the sheet."); return; }
+  loadData(false);
+}
+document.getElementById("refreshBtn").addEventListener("click", refreshData);
+
+
+/* ----- column resizing (drag the edge of a heading) ----- */
+el.headRow.addEventListener("pointerdown", e => {
+  const handle = e.target.closest(".resizer");
+  if (!handle || isMobile()) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = +handle.parentElement.dataset.index;
+  const startX = e.clientX;
+  const startW = state.widths[i];
+  state.dragged = false;
+  const move = ev => {
+    const w = Math.max(60, startW + ev.clientX - startX);
+    if (Math.abs(ev.clientX - startX) > 3) state.dragged = true;
+    state.widths[i] = w;
+    applyWidths();
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    try { localStorage.setItem(WIDTH_KEY, JSON.stringify(state.widths)); } catch (_) {}
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+});
+document.getElementById("resetCols").addEventListener("click", () => {
+  state.widths = DEFAULT_WIDTHS.slice();
+  try { localStorage.removeItem(WIDTH_KEY); } catch (_) {}
+  applyWidths();
+  toast("Column widths reset");
+});
+window.matchMedia("(max-width: 640px)").addEventListener("change", applyWidths);
+
+/* ----- init ----- */
+(function init() {
+  let saved = "system";
+  try { saved = localStorage.getItem(THEME_KEY) || "system"; } catch (_) {}
+  applyTheme(saved);
+
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) el.input.value = q;
+  setQuery(el.input.value);
+
+  window.addEventListener("load", () => loadData(true));
+})();
+</script>
+</body>
+</html>
