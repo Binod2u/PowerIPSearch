@@ -4,19 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power Settings</title>
-<link rel="stylesheet" href="style.css">
 <style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#14222e;--mute:#566674;--line:#cfd9e1;--side:#0f2f45;--accent:#0067b8;--live:#f2b705}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a22;--card:#182631;--ink:#e6eef4;--mute:#9db0bf;--line:#2d4252;--side:#0a1f2e;--accent:#5cb3ff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;height:100vh;height:100dvh}
+nav{background:var(--side);padding:16px 0;overflow:auto}
+nav b{display:block;color:#fff;font-size:19px;padding:0 18px 14px}
+nav a{display:block;color:#d5e3ee;text-decoration:none;padding:10px 18px;border-left:4px solid transparent;white-space:nowrap}
+nav a[aria-current]{border-color:var(--live);background:#ffffff1a;color:#fff}
+main{overflow:auto;padding:24px;min-width:0}
+main.full{padding:0;overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block}
+h1{margin:0 0 16px;font-size:26px}
+h2{font-size:17px;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;color:inherit;text-decoration:none}
+label{display:block;margin:8px 0;color:var(--mute)}
+input,select{display:block;width:100%;padding:8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+output{display:block;margin-top:12px;font-size:20px;font-weight:600;color:var(--accent)}
+small{color:var(--mute);display:block;margin-top:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+a{color:var(--accent)}
+@media(max-width:700px){
+body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+nav{display:flex;padding:0;overflow-x:auto}
+nav b{display:none}
+nav a{border-left:0;border-bottom:4px solid transparent}
+main{padding:16px}
+}
+body.page{display:block;height:auto;padding:24px}
 .bar{position:sticky;top:-24px;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;z-index:1}
 .bar input{flex:1 1 220px;width:auto}.bar select{width:auto;max-width:100%}
 button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-article{margin:12px 0;white-space:pre-line}
-article h2{margin:0}
-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:12px 0 0}
-dl div{border:1px solid var(--line);border-radius:5px;padding:6px 8px}
-dt{font-size:12px;color:var(--mute)}dd{margin:0;font-weight:600}
-td{vertical-align:top;white-space:pre-line}
-li{margin:4px 0}mark{background:var(--live);color:#000}
+.grid-table{overflow:auto;max-height:75vh;margin-top:8px;border:1px solid var(--line)}
+.grid-table table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.grid-table th,.grid-table td{white-space:nowrap;border-width:0 1px 1px 0}
+.grid-table th{position:sticky;top:0;background:var(--side);color:#fff;z-index:1}
+.grid-table td:first-child{position:sticky;left:0;background:var(--card);font-weight:600}
+.grid-table th:first-child{left:0;z-index:2}
+.grid-table tbody tr:nth-child(even) td{background:var(--bg)}
+mark{background:var(--live);color:#000}
+[hidden]{display:none!important}
+body.page{padding:10px}
+h1{margin:0 0 4px;font-size:20px}
+.bar{position:static}
+.grid-table{overflow:visible;max-height:none;border:0}
+.grid-table table{width:100%;min-width:0;font-size:11.5px;line-height:1.3}
+.grid-table th,.grid-table td{white-space:normal;padding:3px 4px;overflow-wrap:break-word;vertical-align:top;border:solid var(--line);border-width:0 1px 1px 0}
+.grid-table th{top:0}
+.grid-table td:first-child{position:static}
+@media(max-width:900px){.grid-table{overflow-x:auto}.grid-table table{min-width:900px}.grid-table th{position:static}}
+@media print{@page{size:A4 landscape;margin:6mm}.bar{display:none}.grid-table table{font-size:8px;min-width:0}.grid-table th{position:static;background:#ddd;color:#000}tr{break-inside:avoid}}
 </style>
 </head>
 <body class="page">
@@ -51,10 +93,17 @@ function draw(){
   $("vendor").hidden = tab!=="v"; $("ctl").hidden = tab!=="m";
   $("tabs").innerHTML = [["v","Voltage settings",rows.length],["m","Menu paths",menu.length],["n","Network setup",net.length]]
     .map(([k,n,count])=>`<button data-k="${k}" aria-pressed="${k===tab}">${n} (${count})</button>`).join("");
+  const one = t => String(t).replace(/\s*\n\s*(?=\()/g," ").replace(/\s*\n\s*/g," / ");
+  const cell = t => `<td>${t ? mark(one(t)) : "—"}</td>`;
+  const table = (head, body) => body.length ? `<div class="grid-table"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table></div>` : "";
   let html = "";
-  if(tab==="v") html = rows.map(r => `<article class="box"><h2>${mark(r[1])}</h2><div>${mark(r[0])}: ${mark(r[2]||"battery not specified")}</div><dl>${LABELS.map((l,i)=>`<div><dt>${l}</dt><dd>${r[i+3]?mark(r[i+3]):"—"}</dd></div>`).join("")}</dl></article>`).join("");
-  if(tab==="m") html = menu.map(([p,x,ids]) => `<article class="box"><h2>${mark(p)}</h2><div class="scroll"><table>${ids.map(i=>`<tr><th style="width:30%">${mark(D.heads[i])}</th><td>${mark(x[i])}</td></tr>`).join("")}</table></div></article>`).join("");
-  if(tab==="n") html = net.map(([n,s]) => `<article class="box"><h2>${mark(n)}</h2><ul>${s.map(x=>`<li>${mark(x)}</li>`).join("")}</ul></article>`).join("");
+  if(tab==="v") html = table(["Vendor","Power plant","Battery category",...LABELS], rows);
+  if(tab==="m") html = table(["Parameter",...cols.map(i=>D.heads[i])], menu.map(([p,x]) => [p,...cols.map(i=>x[i])]));
+  if(tab==="n"){
+    const max = Math.max(0,...net.map(n=>n[1].length));
+    const steps = Array.from({length:max},(_,i)=>i);
+    html = table(["Controller",...steps.map(i=>"Setting "+(i+1))], net.map(([n,x]) => [n,...steps.map(i=>x[i])]));
+  }
   $("out").innerHTML = html || "<p>No match on this tab. Check the counts on the other tabs or shorten your search.</p>";
 }
 $("vendor").innerHTML = '<option value="">All vendors</option>' + [...new Set(D.rows.map(r=>r[0]))].map(v=>`<option>${esc(v)}</option>`).join("");

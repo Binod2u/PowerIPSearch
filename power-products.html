@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Products</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<h1>Power Products</h1>
+<div id="view"></div>
+<script>
+try{ document.documentElement.dataset.theme = localStorage.getItem("portalTheme") || "light" }catch(e){}
+const esc = s => String(s).replace(/[&<>"]/g, c => "&#"+c.charCodeAt(0)+";");
+const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const cards = list => `<div class="grid">${list.map(([t,d,l])=>`<div class="box"><h2>${esc(t)}</h2>${esc(d)}${l?`<p><a href="${esc(l)}" target="_blank" rel="noopener">Open</a></p>`:""}</div>`).join("")}</div>`;
+const field = (id,label,val) => `<label>${label}<input type="number" min="0" step="any" id="${id}" value="${val}"></label>`;
+
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const show = (id, ok, text) => $(id).textContent = ok ? text : "Enter values above 0";
+
+/* EDIT YOUR DATA HERE: name, type, description, link */
+const PRODUCTS = [ // name, type, description, link
+  ["Example rectifier","Rectifier module","Add model and rating",""]
+];
+$("view").innerHTML = cards(PRODUCTS.map(([n,t,d,l])=>[n, t+". "+d, l]));
+</script>
+</body>
+</html>

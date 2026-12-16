@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Calculation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+<h1>Power Calculation</h1>
+<div id="view"></div>
+<script>
+try{ document.documentElement.dataset.theme = localStorage.getItem("portalTheme") || "light" }catch(e){}
+const esc = s => String(s).replace(/[&<>"]/g, c => "&#"+c.charCodeAt(0)+";");
+const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const cards = list => `<div class="grid">${list.map(([t,d,l])=>`<div class="box"><h2>${esc(t)}</h2>${esc(d)}${l?`<p><a href="${esc(l)}" target="_blank" rel="noopener">Open</a></p>`:""}</div>`).join("")}</div>`;
+const field = (id,label,val) => `<label>${label}<input type="number" min="0" step="any" id="${id}" value="${val}"></label>`;
+
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const show = (id, ok, text) => $(id).textContent = ok ? text : "Enter values above 0";
+
+const RENDER = {
+calc: () => `<div class="grid">
+    <div class="box"><h2>DC load current</h2>${field("p","Load (W)",2000)}${field("v","System voltage (V)",48)}<output id="o1"></output></div>
+    <div class="box"><h2>Battery backup time</h2>${field("ah","Capacity per string (Ah)",200)}${field("n","Number of strings",2)}${field("i","Load current (A)",40)}${field("k","Usable capacity (%)",80)}<output id="o2"></output><small>Estimate only. Check the battery discharge table for short backup times and old batteries.</small></div>
+    <div class="box"><h2>DC cable size (copper)</h2>${field("len","One-way length (m)",15)}${field("ci","Current (A)",63)}${field("dv","Allowed voltage drop (V)",0.5)}<output id="o3"></output><small>Voltage drop only. Also check the cable’s current rating and breaker size.</small></div>
+    <div class="box"><h2>Rectifier modules</h2>${field("rl","Site load (A)",60)}${field("rc","Total battery capacity (Ah)",400)}${field("rm","Module rating (W)",3000)}<output id="o4"></output><small>Assumes 0.1C charging at 54 V, plus one spare module (N+1).</small></div>
+  </div>`
+};
+function calculate(){
+  show("o1", num("v")>0, (num("p")/num("v")).toFixed(1)+" A");
+  show("o2", num("i")>0, (num("ah")*num("n")*num("k")/100/num("i")).toFixed(1)+" hours");
+  show("o3", num("dv")>0, (2*num("len")*num("ci")*0.0175/num("dv")).toFixed(1)+" mm² minimum");
+  const watts = (num("rl")+0.1*num("rc"))*54;
+  show("o4", num("rm")>0, Math.ceil(watts/num("rm"))+1+" modules");
+}
+$("view").innerHTML = RENDER.calc();
+$("view").oninput = calculate; calculate();
+</script>
+</body>
+</html>
