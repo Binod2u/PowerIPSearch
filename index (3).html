@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Portal</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#14222e;--mute:#566674;--line:#cfd9e1;--side:#0f2f45;--accent:#0067b8;--live:#f2b705}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a22;--card:#182631;--ink:#e6eef4;--mute:#9db0bf;--line:#2d4252;--side:#0a1f2e;--accent:#5cb3ff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;height:100vh;height:100dvh}
+nav{background:var(--side);padding:16px 0;overflow:auto}
+nav b{display:block;color:#fff;font-size:19px;padding:0 18px 14px}
+nav a{display:block;color:#d5e3ee;text-decoration:none;padding:10px 18px;border-left:4px solid transparent;white-space:nowrap}
+nav a[aria-current]{border-color:var(--live);background:#ffffff1a;color:#fff}
+main{overflow:auto;padding:24px;min-width:0}
+main.full{padding:0;overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block}
+h1{margin:0 0 16px;font-size:26px}
+h2{font-size:17px;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;color:inherit;text-decoration:none}
+label{display:block;margin:8px 0;color:var(--mute)}
+input,select{display:block;width:100%;padding:8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+output{display:block;margin-top:12px;font-size:20px;font-weight:600;color:var(--accent)}
+small{color:var(--mute);display:block;margin-top:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+a{color:var(--accent)}
+@media(max-width:700px){
+body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+nav{display:flex;padding:0;overflow-x:auto}
+nav b{display:none}
+nav a{border-left:0;border-bottom:4px solid transparent}
+main{padding:16px}
+}
+</style>
+</head>
+<body>
+<nav id="menu"></nav>
+<main id="view"></main>
+<script>
+/* ===== EDIT YOUR DATA HERE ===== */
+const DB = [ // Site ID, rectifier, battery Ah, load A, remarks
+  ["EXAMPLE-001","Rectifier model","200","35","Replace with real data"]
+];
+const SETTINGS = [ // parameter, value, remarks
+  ["Float voltage","","As per battery datasheet"],
+  ["Boost voltage","","As per battery datasheet"],
+  ["Battery charge current limit","",""],
+  ["LLVD (load disconnect)","",""],
+  ["BLVD (battery disconnect)","",""],
+  ["High temperature alarm","",""]
+];
+const PRODUCTS = [ // name, type, description, link
+  ["Example rectifier","Rectifier module","Add model and rating",""]
+];
+const MANUALS = [ // title, description, link (e.g. "manuals/rectifier.pdf")
+  ["Example manual","Put PDFs in a manuals folder",""]
+];
+/* =============================== */
+
+const PAGES = {
+  home:"Home", search:"Power Search IP", db:"Power DB", calc:"Power Calculation",
+  settings:"Power Settings", products:"Power Products", manuals:"Field Manuals"
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => "&#"+c.charCodeAt(0)+";");
+const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const cards = list => `<div class="grid">${list.map(([t,d,l])=>`<div class="box"><h2>${esc(t)}</h2>${esc(d)}${l?`<p><a href="${esc(l)}" target="_blank" rel="noopener">Open</a></p>`:""}</div>`).join("")}</div>`;
+const field = (id,label,val) => `<label>${label}<input type="number" min="0" step="any" id="${id}" value="${val}"></label>`;
+
+const RENDER = {
+  home: () => `<div class="grid">${Object.entries(PAGES).slice(1).map(([k,v])=>`<a class="box" href="#${k}"><h2>${v}</h2>Open ${v}</a>`).join("")}</div>`,
+  db: () => `<label>Search<input id="q" placeholder="Site ID, model, remarks"></label><div id="rows"></div>`,
+  calc: () => `<div class="grid">
+    <div class="box"><h2>DC load current</h2>${field("p","Load (W)",2000)}${field("v","System voltage (V)",48)}<output id="o1"></output></div>
+    <div class="box"><h2>Battery backup time</h2>${field("ah","Capacity per string (Ah)",200)}${field("n","Number of strings",2)}${field("i","Load current (A)",40)}${field("k","Usable capacity (%)",80)}<output id="o2"></output><small>Estimate only. Check the battery discharge table for short backup times and old batteries.</small></div>
+    <div class="box"><h2>DC cable size (copper)</h2>${field("len","One-way length (m)",15)}${field("ci","Current (A)",63)}${field("dv","Allowed voltage drop (V)",0.5)}<output id="o3"></output><small>Voltage drop only. Also check the cable’s current rating and breaker size.</small></div>
+    <div class="box"><h2>Rectifier modules</h2>${field("rl","Site load (A)",60)}${field("rc","Total battery capacity (Ah)",400)}${field("rm","Module rating (W)",3000)}<output id="o4"></output><small>Assumes 0.1C charging at 54 V, plus one spare module (N+1).</small></div>
+  </div>`,
+  settings: () => `<div class="box" style="max-width:320px;margin-bottom:14px"><label>Portal theme<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div>` + table(["Parameter","Value","Remarks"], SETTINGS),
+  products: () => cards(PRODUCTS.map(([n,t,d,l])=>[n, t+". "+d, l])),
+  manuals: () => cards(MANUALS)
+};
+
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const show = (id, ok, text) => $(id).textContent = ok ? text : "Enter values above 0";
+
+function calculate(){
+  show("o1", num("v")>0, (num("p")/num("v")).toFixed(1)+" A");
+  show("o2", num("i")>0, (num("ah")*num("n")*num("k")/100/num("i")).toFixed(1)+" hours");
+  show("o3", num("dv")>0, (2*num("len")*num("ci")*0.0175/num("dv")).toFixed(1)+" mm² minimum");
+  const watts = (num("rl")+0.1*num("rc"))*54;
+  show("o4", num("rm")>0, Math.ceil(watts/num("rm"))+1+" modules");
+}
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try{ localStorage.setItem("portalTheme", t) }catch(e){}
+}
+function route(){
+  const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "home";
+  $("menu").innerHTML = "<b>Power Portal</b>" + Object.entries(PAGES).map(([k,v])=>`<a href="#${k}" ${k===key?'aria-current="page"':""}>${v}</a>`).join("");
+  const view = $("view");
+  view.className = key==="search" ? "full" : "";
+  view.innerHTML = key==="search"
+    ? `<iframe src="ip-search.html" title="Power Search IP" allow="clipboard-write"></iframe>`
+    : `<h1>${PAGES[key]}</h1>` + RENDER[key]();
+  view.scrollTop = 0;
+  if(key==="calc"){ view.oninput = calculate; calculate(); } else view.oninput = null;
+  if(key==="db"){
+    const draw = () => {
+      const words = $("q").value.toLowerCase().split(/\s+/);
+      $("rows").innerHTML = table(["Site ID","Rectifier","Battery (Ah)","Load (A)","Remarks"],
+        DB.filter(r => words.every(w => r.join(" ").toLowerCase().includes(w))));
+    };
+    $("q").oninput = draw; draw();
+  }
+  if(key==="settings"){
+    $("theme").value = document.documentElement.dataset.theme;
+    $("theme").onchange = e => setTheme(e.target.value);
+  }
+}
+let saved = "light";
+try{ saved = localStorage.getItem("portalTheme") || saved }catch(e){}
+setTheme(saved);
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
