@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Settings</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#14222e;--mute:#566674;--line:#cfd9e1;--side:#0f2f45;--accent:#0067b8;--live:#f2b705}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a22;--card:#182631;--ink:#e6eef4;--mute:#9db0bf;--line:#2d4252;--side:#0a1f2e;--accent:#5cb3ff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;height:100vh;height:100dvh}
+nav{background:var(--side);padding:16px 0;overflow:auto}
+nav b{display:block;color:#fff;font-size:19px;padding:0 18px 14px}
+nav a{display:block;color:#d5e3ee;text-decoration:none;padding:10px 18px;border-left:4px solid transparent;white-space:nowrap}
+nav a[aria-current]{border-color:var(--live);background:#ffffff1a;color:#fff}
+main{overflow:auto;padding:24px;min-width:0}
+main.full{padding:0;overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block}
+h1{margin:0 0 16px;font-size:26px}
+h2{font-size:17px;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;color:inherit;text-decoration:none}
+label{display:block;margin:8px 0;color:var(--mute)}
+input,select{display:block;width:100%;padding:8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+output{display:block;margin-top:12px;font-size:20px;font-weight:600;color:var(--accent)}
+small{color:var(--mute);display:block;margin-top:8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+a{color:var(--accent)}
+@media(max-width:700px){
+body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+nav{display:flex;padding:0;overflow-x:auto}
+nav b{display:none}
+nav a{border-left:0;border-bottom:4px solid transparent}
+main{padding:16px}
+}
+body.page{display:block;height:auto;padding:24px}
+.bar{position:sticky;top:-24px;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;z-index:1}
+.bar input{flex:1 1 220px;width:auto}.bar select{width:auto;max-width:100%}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.grid-table{overflow:auto;max-height:75vh;margin-top:8px;border:1px solid var(--line)}
+.grid-table table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.grid-table th,.grid-table td{white-space:nowrap;border-width:0 1px 1px 0}
+.grid-table th{position:sticky;top:0;background:var(--side);color:#fff;z-index:1}
+.grid-table td:first-child{position:sticky;left:0;background:var(--card);font-weight:600}
+.grid-table th:first-child{left:0;z-index:2}
+.grid-table tbody tr:nth-child(even) td{background:var(--bg)}
+mark{background:var(--live);color:#000}
+[hidden]{display:none!important}
+body.page{padding:10px}
+h1{margin:0 0 4px;font-size:20px}
+.bar{position:static}
+.grid-table{overflow:visible;max-height:none;border:0}
+.grid-table table{width:100%;min-width:0;font-size:11.5px;line-height:1.3}
+.grid-table th,.grid-table td{white-space:normal;padding:3px 4px;overflow-wrap:break-word;vertical-align:top;border:solid var(--line);border-width:0 1px 1px 0}
+.grid-table th{top:0}
+.grid-table td:first-child{position:static}
+@media(max-width:900px){.grid-table{overflow-x:auto}.grid-table table{min-width:900px}.grid-table th{position:static}}
+@media print{@page{size:A4 landscape;margin:6mm}.bar{display:none}.grid-table table{font-size:8px;min-width:0}.grid-table th{position:static;background:#ddd;color:#000}tr{break-inside:avoid}}
+</style>
+</head>
+<body class="page">
+<h1>Power Settings</h1>
+<div class="bar">
+<input id="q" type="search" placeholder="Search, e.g. ICC330 ESM-48100 or BLVD" aria-label="Search">
+<select id="vendor" aria-label="Vendor"></select>
+<select id="ctl" aria-label="Controller"></select>
+<select id="theme" aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+</div>
+<div class="bar" id="tabs" style="position:static"></div>
+<div id="out"></div>
+<script>
+const D = {"rows": [["Huawei", "ICC330, ICC720- Without software upgrade\nICC300, ICC310, ICC500, ICC702 - with SW upgrade", "ESM-48100A1 (48V 100AH Li-ion Battery)", "0.4C\n(Hub 0.3C)", "ESM-A", "300 Ah (Auto)", "53.5", "51", "48\n(20% SOC)", "47.9\n(18% SOC)", "47.6\n(10% SOC)", "44\n(0% SOC)", "Disable/44", "0mV/bank"], ["Huawei", "TP48200A, Third Party PP", "ESM-48100A1 (48V 100AH Li-ion Battery)", "0.2C", "NA", "300AH", "53.5", "51", "48\n(20% SOC)", "47.9\n(18% SOC)", "47.6\n(10% SOC)", "45.5", "45.5", "0mV/bank"], ["Huawei", "ICC210, ICC300, ICC310, ICC350, ICC500, ICC702", "ESM-48100B2", "0.4C", "ESM-H", "n*100Ah", "53.5", "53.4", "48", "47.8", "47.6", "45.5", "44", "0mV/bank"], ["Huawei", "ICC200 ICC330 ICC720", "ESM-48100B2", "0.4C", "ESM-A", "n*100Ah", "53.5", "53.4", "48", "47.8", "47.6", "45.5", "44", "0mV/bank"], ["Huawei", "ICC210, ICC300, ICC310, ICC350, ICC500, ICC702", "ESM-48100B1", "0.4C", "ESM-H", "n*100Ah", "56.4", "54.5", "48", "47.8", "47.6", "45.5", "44", "0mV/bank"], ["Huawei", "ICC200 ICC330 ICC720", "ESM-48100B1", "0.4C", "ESM-A", "n*100Ah", "56.4", "54.5", "48", "47.8", "47.6", "45.5", "44", "0mV/bank"], ["Huawei", "ICC300, ICC310, ICC500, ICC702\nICC330, ICC720", "ESU-A (12V 200AH Li-ion Battery)", "0.4C\n(Hub 0.2C)", "ESU-A", "19200wh (Auto)\n400Ah (Auto)", "56.4", "54.5", "50.5\n(51V)", "50.3\n (Hub 50.8)", "50 \n(Hub 50.5)", "48.5", "Disable/ 48.4", "0mV/bank"], ["Huawei", "TP48200A, TP48600B, ICC300, ICC310, ICC330 ICC500, ICC702, ICC720", "FCB battery\nBlue battery\nGel/Deep Cycle battery", "0.3C\n0.2C\n0.1C", "FCB/TCB\n12V AGM\nDCB-A (DCB-B for 12V)", "As per capacity", "56.4", "53.5", "48", "47", "46", "45", "44", "80mV/bank"], ["Huawei", "ICC310-H1-C1 (Hybrid)", "500AH FCB + 50AH Li-ion", "0.4C (ESS1)\n0.3C (ESS2)", "", "", "", "", "", "", "50 (ESS1)\n45 (ESS2)", "48.5 (ESS1)\n43.5 (ESS2)", "48.4 (ESS1)\n43.2 (ESS2)", ""], ["ZTE", "ZXDU68W001", "FB101 48V 100AH Li-ion Battery", "0.3C", "LiFePo4", "", "52.5", "52.5", "48 (20%)", "47.5", "47 (8%)", "46 (5%)", "", ""], ["ZTE", "ICC310, ICC330, ICC500, TP48200A, ZXDU68W201", "FB101 48V 100AH Li-ion Battery", "0.25", "", "", "52.5", "52.4", "48 (20%)", "47.5", "47 (8%)", "46 (5%)", "", ""], ["ZTE", "ZXDU68W001", "HA 12V 200AH Li-ion Battery", "0.3C", "LiFePo4", "", "55.2", "55.2", "51.5 (15%)", "51.2 (12%)", "51 (10%)", "50.7 (5%)", "", ""], ["ZTE", "ICC210, ICC300,ICC310, ICC500, TP48200A, TP48600B, ZXDU68 W201", "HA 12V 200AH Li-ion Battery", "0.3C", "FCB", "", "55.2", "55.1", "51.5 (15%)", "51.2 (12%)", "51 (10%)", "50.7 (5%)", "", ""], ["ZTE", "TP48200A, TP48600B, ZXDU68 W201", "HA 12V 200AH Li-ion Battery", "0.2C", "NA", "", "55.4", "54.4", "51.5", "51.3", "50.5", "49", "", ""], ["ZTE", "2V VRLA", "Gel battery", "0.1C", "", "", "56.4", "53.4", "48", "", "47", "46", "", ""], ["ZTE", "ZXDUB451 V6", "R48150 li-ion Battery", "0.3", "1) Battery Config:\n Smart li\n2) Smartli battery type: R421_R321", "150*n", "54.5", "54.5", "48", "47.5", "47", "46", "", "N/A"], ["Shine", "ZTE PP/Huawei PP", "Narada", "0.3", "1)ZTE: NA\n2)Huawei: FCB\n3)TP: NA", "150*n", "54.1", "54", "48", "47", "46", "44", "", ""], ["Shine", "Huawei PP", "Shoto", "0.3", "", "", "54.1", "54", "48", "47", "46", "44", "", ""], ["Shine", "Eltek", "Narada", "(0.3*150*n)Amp", "", "", "54.1", "54", "48", "47", "46", "44", "", ""], ["Shine", "Eltek", "Shoto", "(0.3*150*n)Amp", "", "", "54.1", "54", "48", "47", "46", "44", "", ""], ["ZTE", "ZXDU68W001 V6 Subrack", "FB150 B3", "0.3C", "Smart Li Batt", "", "54.5", "54.5", "48", "47.6", "47.2", "46.8", "", ""], ["Prism", "Scared sun", "", "0.3", "", "", "53.5", "51", "48", "47.5", "47", "46.5", "", ""]], "heads": ["TP48200A, TP48200B, TP48200E", "ICC210,ICC300, ICC310, ICC350,ICC500, ICC702", "ICC330, ICC720", "ZXDU68 W001", "ZXDU68 W201, ZXDU58 T301, ZXDU58 B121"], "menu": [["Float Voltage", ["Main Menu > Setting > Battery Setting > charge>Float", "Function Para Set > ESS > Charge Para > FC Voltage", "Parameter setting > Battery > Basic parameter > FC Voltage", "Para Set Battery Para> Charge Voltage_Li", "Ctrl > Batt para > Float vol"]], ["Boost Voltage", ["Main Menu > Setting > Battery Setting > charge>Boost", "Function Para Set > ESS > Charge Para > EC Voltage", "Parameter setting > Battery > Basic parameter > Boost Charge voltage", "", "Ctrl > Batt para > Equal vol"]], ["DC Undervoltage", ["Main Menu > Setting > DC Setting>under Voltage", "Device Para Set > Site summary > DC undervoltage Th", "Parameter setting > Power system > ACDC parameter > DC Under voltage TH Voltage", "", "Ctrl > Batt para > Bat vol min"]], ["Charge Limit Coefficient", ["Main Menu > Setting > Battery Setting > Charge>Current limit", "Function Para Set > ESS > Charge para > charge limit Coeff", "Parameter setting > Battery > Basic parameter > Charge limit coef.", "Para Set Battery Para> Chg.Curr.coeff_Li", "Ctrl > Batt para > Cur limited"]], ["Battery type", ["Main Menu > Setting > Battery Setting > Battery selection>Capacity", "Quick Para Set > Battery Type", "setting wizard > site summary > Battery Model", "Para set >System Para> Battery Type", "Not Applicable"]], ["Battery Capacity", ["Main Menu > Setting > Battery Setting > Battery selection>Capacity", "Function Para Set > ESS > Basic > Total capacity", "Parameter setting > Battery > Basic parameter > Single string capacity\nSetting Wizard > Battery Para > Battery 1 Connected", "Para set >System Para>AC in Scenario", "Ctrl > Sys Para > Bat 1 cap"]], ["LLVD1", ["Main Menu > Setting > Battery Setting > LVD setting>LLVD", "Function Para Set > Load Summary > Min. LVD Voltage", "Parameter setting > Power system > LLVD Parameter", "Para set icon> Battery Para>LLVD1 Voltage", "Ctrl > Batt Para > 1>Shut Vol"]], ["LLVD2", ["Not Applicable", "Function Para Set > Load Summary > Maj. LVD Voltage", "Parameter setting > Power system > LLVD Parameter > LLVD2 voltage", "Para set> Battery Para>LLVD2 Voltage", "Ctrl > Batt Para > 2>Shut vol"]], ["BLVD", ["Main Menu > Setting > Battery Setting > LVD setting>BLVD", "Function Para Set > ESS > Disconnect Para > BLVD Voltage", "Parameter setting > Battery > Basic parameter > BLVD", "", ""]], ["Temperature Compensation", ["Main Menu > Setting > Battery Setting > Temp Coeff > Temp comp", "Function Para Set > ESS > Charge Para > Temp Coeff", "Parameter setting > Battery >Tem Comp. para > TC Coefficient", "", "Ctrl > Batt Para > Temp comp"]], ["DG configuration Mode", ["", "Quick Para Set > DG Config Mode", "", "", ""]], ["AC input scenario", ["", "", "", "Para set >System Para>AC in Scenario", ""]]], "net": [["TP48200A", ["Main menu -Setting-System Setting-IP address", "Main menu -Setting-System Setting-Subnet Mask", "Main menu -Setting-System Setting-gateway", "Main menu -Setting-System Setting-Server Port (31220)", "Main menu -Setting-System Setting-Server IP address 1"]], ["TP48200B", ["Setting Wizard>Network Paramaters>IP", "Setting Wizard>Network Paramaters>Subnet Mask", "Setting Wizard>Network Paramaters>Gateway"]], ["ICC210,ICC300, ICC310, ICC350,ICC500, ICC702", ["Setting Wizard>NetWork Para>Network mode:IP", "Setting Wizard>NetWork Para>IP Address", "Setting Wizard>NetWork Para>Subnet Mask", "Setting Wizard>NetWork Para>Gateway", "Setting Wizard>Server Para>Active NMS\nIP"]], ["ICC330, ICC720", ["Setting Wizard>NetWork Para>IP Address", "Setting Wizard>NetWork Para>Subnet Mask", "Setting Wizard>NetWork Para>Gateway", "Parameters Settings>Comm. Parameters>Network Parameters>NetEco Port Number: 31220", "Parameters Settings>Comm. Parameters>Network Parameters>NetEco Primary IP"]], ["ZXDU68 W001: LAN connection", ["Local Set>Network>Network Mode>ETH0", "Local IP Mode>Static"]], ["ZXDU68 W001: CSU501B", ["Network>network mode:ETHO", "Network>Wire Network Set>Local IP Mode: Static", "Network>Wire Network Set>Local IP", "Network>Wire Network Set>Mask:255.255.255.252", "Network>Wire Network Set>Gateway"]], ["ZXDU68 W001: CSU602", ["Net conn. Set>Wired con> IP allocation mode:Static", "Net conn. Set>Wired con> IP address", "Net conn. Set>Wired con> Subnet mask", "Net conn. Set>Wired con> Network gateway", "Northbound protocol:YD/T1104 set> Listen portEnergy SC Prot:5000"]]]};
+const $ = id => document.getElementById(id);
+const LABELS = ["Charge coefficient","Battery type","Battery capacity","Boost voltage","Float voltage","DG ON voltage","Low voltage","LLVD1","LLVD2","BLVD","Temp. coefficient"];
+let tab = "v", words = [];
+const esc = s => String(s).replace(/[&<>"]/g, c => "&#"+c.charCodeAt(0)+";");
+const mark = s => {
+  if(!words.length) return esc(s);
+  const re = new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  return String(s).split(re).map((p,i)=>i%2 ? "<mark>"+esc(p)+"</mark>" : esc(p)).join("");
+};
+const has = list => { const h = list.join(" ").toLowerCase(); return words.every(w=>h.includes(w)); };
+function draw(){
+  words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const v = $("vendor").value, c = $("ctl").value;
+  const rows = D.rows.filter(r => (!v || r[0]===v) && has(r));
+  const cols = D.heads.map((h,i)=>i).filter(i => c==="" || i===+c);
+  const menu = D.menu.map(([p,x]) => [p, x, cols.filter(i => x[i] && has([p,D.heads[i],x[i]]))]).filter(m=>m[2].length);
+  const net = D.net.map(([n,s]) => [n, s.filter(x=>has([n,x]))]).filter(n=>n[1].length);
+  $("vendor").hidden = tab!=="v"; $("ctl").hidden = tab!=="m";
+  $("tabs").innerHTML = [["v","Voltage settings",rows.length],["m","Menu paths",menu.length],["n","Network setup",net.length]]
+    .map(([k,n,count])=>`<button data-k="${k}" aria-pressed="${k===tab}">${n} (${count})</button>`).join("");
+  const one = t => String(t).replace(/\s*\n\s*(?=\()/g," ").replace(/\s*\n\s*/g," / ");
+  const cell = t => `<td>${t ? mark(one(t)) : "—"}</td>`;
+  const table = (head, body) => body.length ? `<div class="grid-table"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+  let html = "";
+  if(tab==="v") html = table(["Vendor","Power plant","Battery category",...LABELS], rows);
+  if(tab==="m") html = table(["Parameter",...cols.map(i=>D.heads[i])], menu.map(([p,x]) => [p,...cols.map(i=>x[i])]));
+  if(tab==="n"){
+    const max = Math.max(0,...net.map(n=>n[1].length));
+    const steps = Array.from({length:max},(_,i)=>i);
+    html = table(["Controller",...steps.map(i=>"Setting "+(i+1))], net.map(([n,x]) => [n,...steps.map(i=>x[i])]));
+  }
+  $("out").innerHTML = html || "<p>No match on this tab. Check the counts on the other tabs or shorten your search.</p>";
+}
+$("vendor").innerHTML = '<option value="">All vendors</option>' + [...new Set(D.rows.map(r=>r[0]))].map(v=>`<option>${esc(v)}</option>`).join("");
+$("ctl").innerHTML = '<option value="">All controllers</option>' + D.heads.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("");
+$("q").oninput = $("vendor").onchange = $("ctl").onchange = draw;
+$("tabs").onclick = e => { const b = e.target.closest("button"); if(b){ tab = b.dataset.k; draw(); } };
+let saved = "light";
+try{ saved = localStorage.getItem("portalTheme") || saved }catch(e){}
+document.documentElement.dataset.theme = $("theme").value = saved;
+$("theme").onchange = e => {
+  document.documentElement.dataset.theme = e.target.value;
+  try{ localStorage.setItem("portalTheme", e.target.value) }catch(err){}
+};
+draw();
+</script>
+</body>
+</html>
